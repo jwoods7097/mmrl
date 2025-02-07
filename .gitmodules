@@ -1,0 +1,3 @@
+[submodule "micromouse_maze_tool"]
+	path = micromouse_maze_tool
+	url = https://github.com/micromouseonline/micromouse_maze_tool

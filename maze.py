@@ -11,7 +11,7 @@ class Maze():
             all_files = glob("micromouse_maze_tool/mazefiles/binary/*.maz")
             file = random.choice(all_files)
 
-        self.maze = np.fromfile(file, dtype="uint8").reshape((MAZE_SIZE, MAZE_SIZE))
+        self.maze = np.rot90(np.fromfile(file, dtype="uint8").reshape((MAZE_SIZE, MAZE_SIZE)))
 
     def __getitem__(self, index):
         y, x = index

@@ -46,4 +46,4 @@ class Maze():
         return self.__str__()
 
     def wall_exists(self, x, y, dir):
-        return (self.maze[y, x] & dir.value) > 0
+        return (self.maze[int(y), int(x)] & dir.value) > 0

@@ -1,11 +1,11 @@
 import gymnasium as gym
-import src
+import src # Needed to register the environment
+from stable_baselines3 import A2C
+from stable_baselines3.common.env_util import make_vec_env
 
 if __name__ == '__main__':
-    env = gym.make('MicroMouse-v0', render_mode='human')
-    env.reset()
+    env = make_vec_env('MicroMouse-v0', env_kwargs={'file': r'micromouse_maze_tool\mazefiles\binary\1stworld.maz', 'render_mode': None}, n_envs=4)
 
-    terminated = False
-    while not terminated:
-        observation, reward, terminated, truncated, info = env.step(env.action_space.sample())
-        print(f'{info['step']}: {info['score']}')
+    model = A2C('MultiInputPolicy', env, verbose=1, tensorboard_log='./logs', seed=1)
+    model.learn(total_timesteps=500_000)
+    model.save('saved_models/model.zip')

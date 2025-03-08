@@ -1,22 +1,19 @@
 from .utils import Direction
 import numpy as np
-from glob import glob
-import random
 from .globals import MAZE_SIZE
 import os
 
 class Maze():
 
-    def __init__(self, file=''):
-        if not file:
-            all_files = glob('micromouse_maze_tool/mazefiles/binary/*.maz')
-            file = random.choice(all_files)
+    def __init__(self, file=None):
+        if file is None:
+            file = 'micromouse_maze_tool/mazefiles/binary/empty.maz'
 
         _, self.name = os.path.split(file)
-        self.maze = np.rot90(np.fromfile(file, dtype=np.uint8).reshape((MAZE_SIZE, MAZE_SIZE)))
+        self._maze = np.rot90(np.fromfile(file, dtype=np.uint8).reshape((MAZE_SIZE, MAZE_SIZE)))
 
     def __getitem__(self, index):
-        return self.maze[index]
+        return self._maze[index]
     
     def __str__(self):
         output = np.full((2 * MAZE_SIZE + 1, 4 * MAZE_SIZE + 1), ' ', dtype='<U1')
@@ -46,4 +43,9 @@ class Maze():
         return self.__str__()
 
     def wall_exists(self, x, y, dir):
-        return (self.maze[int(y), int(x)] & dir.value) > 0
+        return (self._maze[int(y), int(x)] & dir.value) > 0
+    
+class EditableMaze(Maze):
+    
+    def __setitem__(self, index, value):
+        self._maze[index] = value

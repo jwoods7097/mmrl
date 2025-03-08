@@ -26,7 +26,8 @@ class MicroMouseEnv(gym.Env):
         assert render_mode is None or render_mode in self.metadata['render_modes'], f'Got invalid render mode {render_mode}'
         self.render_mode = render_mode
 
-        self.file = file
+        self.maze = Maze(file)
+        self.goal = shapely.box(7, 7, 8, 8)
 
         # Pygame objects
         self.window = None
@@ -34,7 +35,7 @@ class MicroMouseEnv(gym.Env):
 
     def _get_obs(self):
         return {
-            'position': np.array([self.robot.x, self.robot.y], dtype=np.int8),
+            'position': np.array([self.robot.y, self.robot.x], dtype=np.int8),
             'walls': np.array([int(self.maze.wall_exists(self.robot.x, self.robot.y, d)) for d in Direction], dtype=np.int8)
         }
 
@@ -47,8 +48,6 @@ class MicroMouseEnv(gym.Env):
     def reset(self, seed=None, options=None):
         super().reset(seed=seed)
 
-        self.maze = Maze(self.file)
-        self.goal = shapely.box(7, 7, 8, 8)
         self.robot = Point(0, 15)
 
         self.episode_step = 0
@@ -71,8 +70,6 @@ class MicroMouseEnv(gym.Env):
             # Punish robot for running into wall
             reward = -10
         else:
-            old_pos = self.robot
-
             # Move robot
             if direction == Direction.NORTH:
                 self.robot = Point(self.robot.x,self.robot.y-1)
@@ -86,7 +83,7 @@ class MicroMouseEnv(gym.Env):
             reward = -1
 
         # Check if robot has reached the goal
-        if self.goal.contains(self.robot):
+        if self.goal.intersects(self.robot):
             reward = 1_000_000
             terminated = True
         else:

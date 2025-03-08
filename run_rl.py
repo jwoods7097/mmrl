@@ -13,3 +13,5 @@ if __name__ == '__main__':
         action, _ = model.predict(obs, deterministic=False)
         obs, rewards, dones, info = vec_env.step(action)
         vec_env.render('human')
+        if dones:
+            break

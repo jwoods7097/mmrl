@@ -4,11 +4,13 @@ from src.maze import EditableMaze
 from src.utils import Direction
 import numpy as np
 import math
+from collections import deque
 
 class FloodFill(BaseGraphAlgorithm):
 
     def __init__(self):
         self.maze = EditableMaze()
+        self.queue = deque()
         # Initialize flood fill grid
         self.flood_grid = np.zeros((MAZE_SIZE, MAZE_SIZE), dtype=np.int8)
         for y in range(MAZE_SIZE):
@@ -49,22 +51,33 @@ class FloodFill(BaseGraphAlgorithm):
         for i, x in enumerate(state['walls']):
             cell += x * 2 ** i
         self.maze[*state['position']] = cell
-
-        # Update flood fill grid
-        for y, x in zip(*np.unravel_index(self.flood_grid.argsort(axis=None), self.flood_grid.shape)):
-            if self.flood_grid[y, x] != 0:
-                min_neighbor = np.iinfo(self.flood_grid.dtype).max
-                if not self.maze.wall_exists(x, y, Direction.NORTH):
-                    min_neighbor = min(min_neighbor, self.flood_grid[y-1, x])
-                if not self.maze.wall_exists(x, y, Direction.EAST):
-                    min_neighbor = min(min_neighbor, self.flood_grid[y, x+1])
-                if not self.maze.wall_exists(x, y, Direction.SOUTH):
-                    min_neighbor = min(min_neighbor, self.flood_grid[y+1, x])
-                if not self.maze.wall_exists(x, y, Direction.WEST):
-                    min_neighbor = min(min_neighbor, self.flood_grid[y, x-1])
-                self.flood_grid[y, x] = min_neighbor + 1
+        self.queue.append(state['position'])
 
         self.print_state()
+
+        # Update flood fill grid
+        while len(self.queue) > 0:
+            y, x = self.queue.popleft()
+            
+            # Calculate minimum accessbile neighbor
+            min_neighbor = np.iinfo(self.flood_grid.dtype).max
+            accessible_neighbors = []
+            if not self.maze.wall_exists(x, y, Direction.NORTH):
+                min_neighbor = min(min_neighbor, self.flood_grid[y-1, x])
+                accessible_neighbors.append([y-1, x])
+            if not self.maze.wall_exists(x, y, Direction.EAST):
+                min_neighbor = min(min_neighbor, self.flood_grid[y, x+1])
+                accessible_neighbors.append([y, x+1])
+            if not self.maze.wall_exists(x, y, Direction.SOUTH):
+                min_neighbor = min(min_neighbor, self.flood_grid[y+1, x])
+                accessible_neighbors.append([y+1, x])
+            if not self.maze.wall_exists(x, y, Direction.WEST):
+                min_neighbor = min(min_neighbor, self.flood_grid[y, x-1])
+                accessible_neighbors.append([y, x-1])
+            
+            if self.flood_grid[y, x] != min_neighbor + 1:
+                self.flood_grid[y, x] = min_neighbor + 1
+                self.queue.extend(accessible_neighbors)
 
         # Get predicted action
         y, x = state['position']   

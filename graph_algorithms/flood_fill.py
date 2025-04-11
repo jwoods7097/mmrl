@@ -64,16 +64,16 @@ class FloodFill(BaseGraphAlgorithm):
             accessible_neighbors = []
             if not self.maze.wall_exists(x, y, Direction.NORTH):
                 min_neighbor = min(min_neighbor, self.flood_grid[y-1, x])
-                accessible_neighbors.append([y-1, x])
+                accessible_neighbors.append((y-1, x))
             if not self.maze.wall_exists(x, y, Direction.EAST):
                 min_neighbor = min(min_neighbor, self.flood_grid[y, x+1])
-                accessible_neighbors.append([y, x+1])
+                accessible_neighbors.append((y, x+1))
             if not self.maze.wall_exists(x, y, Direction.SOUTH):
                 min_neighbor = min(min_neighbor, self.flood_grid[y+1, x])
-                accessible_neighbors.append([y+1, x])
+                accessible_neighbors.append((y+1, x))
             if not self.maze.wall_exists(x, y, Direction.WEST):
                 min_neighbor = min(min_neighbor, self.flood_grid[y, x-1])
-                accessible_neighbors.append([y, x-1])
+                accessible_neighbors.append((y, x-1))
             
             if self.flood_grid[y, x] != min_neighbor + 1:
                 self.flood_grid[y, x] = min_neighbor + 1

@@ -53,8 +53,6 @@ class FloodFill(BaseGraphAlgorithm):
         self.maze[*state['position']] = cell
         self.queue.append(state['position'])
 
-        self.print_state()
-
         # Update flood fill grid
         while len(self.queue) > 0:
             y, x = self.queue.popleft()

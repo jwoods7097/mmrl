@@ -1,7 +1,7 @@
 from .common import BaseGraphAlgorithm
 from src.globals import MAZE_SIZE
 from src.maze import EditableMaze
-from src.utils import Direction, direction_to_point, direction_to_action, direction_opposite
+from src.utils import Direction, direction_to_point, direction_to_action
 from collections import deque
 
 class DFS(BaseGraphAlgorithm):

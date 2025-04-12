@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 
+# Define sb3-like functions
 class BaseGraphAlgorithm(ABC):
 
     @abstractmethod

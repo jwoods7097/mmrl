@@ -24,17 +24,17 @@ class Maze():
                 output[2 * y, 4 * x + 4] = '+'
                 output[2 * y + 2, 4 * x] = '+'
                 output[2 * y + 2, 4 * x + 4] = '+'
-                if self.wall_exists(x, y, Direction.NORTH):
+                if self.wall_exists(y, x, Direction.NORTH):
                     output[2 * y, 4 * x + 1] = '-'
                     output[2 * y, 4 * x + 2] = '-'
                     output[2 * y, 4 * x + 3] = '-'
-                if self.wall_exists(x, y, Direction.EAST):
+                if self.wall_exists(y, x, Direction.EAST):
                     output[2 * y + 1, 4 * x + 4] = '|'
-                if self.wall_exists(x, y, Direction.SOUTH):
+                if self.wall_exists(y, x, Direction.SOUTH):
                     output[2 * y + 2, 4 * x + 1] = '-'
                     output[2 * y + 2, 4 * x + 2] = '-'
                     output[2 * y + 2, 4 * x + 3] = '-'
-                if self.wall_exists(x, y, Direction.WEST):
+                if self.wall_exists(y, x, Direction.WEST):
                     output[2 * y + 1, 4 * x] = '|'
 
         return f'{self.name}\n{'\n'.join([''.join(row) for row in output])}'
@@ -42,7 +42,7 @@ class Maze():
     def __repr__(self):
         return self.__str__()
 
-    def wall_exists(self, x, y, dir):
+    def wall_exists(self, y, x, dir):
         return (self._maze[int(y), int(x)] & dir.value) > 0
     
 class EditableMaze(Maze):

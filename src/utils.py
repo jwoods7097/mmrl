@@ -8,10 +8,10 @@ class Direction(Flag):
     WEST = 0x08
 
 # Use as *args for pygame circles to draw them from top left corner like rectangles instead of from the center
-def circle(x, y, r):
+def circle(y, x, r):
     return (CELL_PIXEL_SIZE*(x+0.5), CELL_PIXEL_SIZE*(y+0.5)), r
 
-def direction_to_point(x, y, direction):
+def direction_to_point(y, x, direction):
     if direction == Direction.NORTH:
         return (y-1, x)
     elif direction == Direction.EAST:
@@ -21,7 +21,7 @@ def direction_to_point(x, y, direction):
     elif direction == Direction.WEST:
         return (y, x-1)
 
-def direction_between_points(x1, y1, x2, y2):
+def direction_between_points(y1, x1, y2, x2):
         if x2 - x1 == 1 and y2 - y1 == 0:
             return Direction.EAST
         elif x2 - x1 == -1 and y2 - y1 == 0:
@@ -53,5 +53,5 @@ def direction_opposite(direction):
     elif direction == Direction.WEST:
         return Direction.EAST
     
-def distance(x1, y1, x2, y2):
+def distance(y1, x1, y2, x2):
     return abs(x2 - x1) + abs(y2 - y1)

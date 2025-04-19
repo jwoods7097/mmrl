@@ -36,7 +36,7 @@ class MicroMouseEnv(gym.Env):
     def _get_obs(self):
         return {
             'position': np.array([self.robot.y, self.robot.x], dtype=np.int8),
-            'walls': np.array([int(self.maze.wall_exists(self.robot.x, self.robot.y, d)) for d in Direction], dtype=np.int8)
+            'walls': np.array([int(self.maze.wall_exists(self.robot.y, self.robot.x, d)) for d in Direction], dtype=np.int8)
         }
 
     def _get_info(self):
@@ -66,7 +66,7 @@ class MicroMouseEnv(gym.Env):
 
         # Process robot action
         direction = list(Direction)[action]
-        if self.maze.wall_exists(self.robot.x, self.robot.y, direction):
+        if self.maze.wall_exists(self.robot.y, self.robot.x, direction):
             # Punish robot for running into wall
             reward = -10
         else:
@@ -117,17 +117,17 @@ class MicroMouseEnv(gym.Env):
         # Draw maze
         for y in range(MAZE_SIZE):
             for x in range(MAZE_SIZE):
-                if self.maze.wall_exists(x, y, Direction.NORTH):
+                if self.maze.wall_exists(y, x, Direction.NORTH):
                     pygame.draw.line(self.window, 'black', (x*CELL_PIXEL_SIZE, y*CELL_PIXEL_SIZE), ((x+1)*CELL_PIXEL_SIZE, y*CELL_PIXEL_SIZE))
-                if self.maze.wall_exists(x, y, Direction.EAST):
+                if self.maze.wall_exists(y, x, Direction.EAST):
                     pygame.draw.line(self.window, 'black', ((x+1)*CELL_PIXEL_SIZE, y*CELL_PIXEL_SIZE), ((x+1)*CELL_PIXEL_SIZE, (y+1)*CELL_PIXEL_SIZE))
-                if self.maze.wall_exists(x, y, Direction.SOUTH):
+                if self.maze.wall_exists(y, x, Direction.SOUTH):
                     pygame.draw.line(self.window, 'black', (x*CELL_PIXEL_SIZE, (y+1)*CELL_PIXEL_SIZE), ((x+1)*CELL_PIXEL_SIZE, (y+1)*CELL_PIXEL_SIZE))
-                if self.maze.wall_exists(x, y, Direction.WEST):
+                if self.maze.wall_exists(y, x, Direction.WEST):
                     pygame.draw.line(self.window, 'black', (x*CELL_PIXEL_SIZE, y*CELL_PIXEL_SIZE), (x*CELL_PIXEL_SIZE, (y+1)*CELL_PIXEL_SIZE))
 
         # Draw robot
-        pygame.draw.circle(self.window, 'red', *circle(self.robot.x, self.robot.y, CELL_PIXEL_SIZE/4))
+        pygame.draw.circle(self.window, 'red', *circle(self.robot.y, self.robot.x, CELL_PIXEL_SIZE/4))
         
         pygame.event.pump()
         pygame.display.update()

@@ -26,17 +26,17 @@ class FloodFill(BaseGraphAlgorithm):
                 output[2 * y, 4 * x + 4] = '+'
                 output[2 * y + 2, 4 * x] = '+'
                 output[2 * y + 2, 4 * x + 4] = '+'
-                if self.maze.wall_exists(x, y, Direction.NORTH):
+                if self.maze.wall_exists(y, x, Direction.NORTH):
                     output[2 * y, 4 * x + 1] = '-'
                     output[2 * y, 4 * x + 2] = '-'
                     output[2 * y, 4 * x + 3] = '-'
-                if self.maze.wall_exists(x, y, Direction.EAST):
+                if self.maze.wall_exists(y, x, Direction.EAST):
                     output[2 * y + 1, 4 * x + 4] = '|'
-                if self.maze.wall_exists(x, y, Direction.SOUTH):
+                if self.maze.wall_exists(y, x, Direction.SOUTH):
                     output[2 * y + 2, 4 * x + 1] = '-'
                     output[2 * y + 2, 4 * x + 2] = '-'
                     output[2 * y + 2, 4 * x + 3] = '-'
-                if self.maze.wall_exists(x, y, Direction.WEST):
+                if self.maze.wall_exists(y, x, Direction.WEST):
                     output[2 * y + 1, 4 * x] = '|'
 
                 num = format(self.flood_grid[y, x], '>3')
@@ -60,16 +60,16 @@ class FloodFill(BaseGraphAlgorithm):
             # Calculate minimum accessbile neighbor
             min_neighbor = np.iinfo(self.flood_grid.dtype).max
             accessible_neighbors = []
-            if not self.maze.wall_exists(x, y, Direction.NORTH):
+            if not self.maze.wall_exists(y, x, Direction.NORTH):
                 min_neighbor = min(min_neighbor, self.flood_grid[y-1, x])
                 accessible_neighbors.append((y-1, x))
-            if not self.maze.wall_exists(x, y, Direction.EAST):
+            if not self.maze.wall_exists(y, x, Direction.EAST):
                 min_neighbor = min(min_neighbor, self.flood_grid[y, x+1])
                 accessible_neighbors.append((y, x+1))
-            if not self.maze.wall_exists(x, y, Direction.SOUTH):
+            if not self.maze.wall_exists(y, x, Direction.SOUTH):
                 min_neighbor = min(min_neighbor, self.flood_grid[y+1, x])
                 accessible_neighbors.append((y+1, x))
-            if not self.maze.wall_exists(x, y, Direction.WEST):
+            if not self.maze.wall_exists(y, x, Direction.WEST):
                 min_neighbor = min(min_neighbor, self.flood_grid[y, x-1])
                 accessible_neighbors.append((y, x-1))
             
@@ -80,19 +80,19 @@ class FloodFill(BaseGraphAlgorithm):
         # Get predicted action
         y, x = state['position']   
         min_neighbor = np.iinfo(self.flood_grid.dtype).max
-        if not self.maze.wall_exists(x, y, Direction.NORTH):
+        if not self.maze.wall_exists(y, x, Direction.NORTH):
             if self.flood_grid[y-1, x] < min_neighbor:
                 min_neighbor = self.flood_grid[y-1, x]
                 action = 0
-        if not self.maze.wall_exists(x, y, Direction.EAST):
+        if not self.maze.wall_exists(y, x, Direction.EAST):
             if self.flood_grid[y, x+1] < min_neighbor:
                 min_neighbor = self.flood_grid[y, x+1]
                 action = 1
-        if not self.maze.wall_exists(x, y, Direction.SOUTH):
+        if not self.maze.wall_exists(y, x, Direction.SOUTH):
             if self.flood_grid[y+1, x] < min_neighbor:
                 min_neighbor = self.flood_grid[y+1, x]
                 action = 2
-        if not self.maze.wall_exists(x, y, Direction.WEST):
+        if not self.maze.wall_exists(y, x, Direction.WEST):
             if self.flood_grid[y, x-1] < min_neighbor:
                 min_neighbor = self.flood_grid[y, x-1]
                 action = 3

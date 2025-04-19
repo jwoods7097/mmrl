@@ -11,8 +11,8 @@ class AStar(BaseGraphAlgorithm):
     def __init__(self):
         self.maze = EditableMaze()
         
-    def h(self, x, y):
-        return distance(x, y, 7.5, 7.5)
+    def h(self, y, x):
+        return distance(y, x, 7.5, 7.5)
 
     def predict(self, state):
         # Decode state
@@ -27,7 +27,7 @@ class AStar(BaseGraphAlgorithm):
         close_set = []
         prev = {}
         g = {(y, x): 0}
-        f = {(y, x): self.h(x, y)}
+        f = {(y, x): self.h(y, x)}
         
         # Loop while there are still nodes to be explored
         while open_set:
@@ -46,13 +46,13 @@ class AStar(BaseGraphAlgorithm):
                     
             # Loop through neighboring nodes
             for d in Direction:
-                if not self.maze.wall_exists(*cur[::-1], d):
-                    neighbor = direction_to_point(*cur[::-1], d)
+                if not self.maze.wall_exists(*cur, d):
+                    neighbor = direction_to_point(*cur, d)
                     if neighbor not in close_set and (test_g := g[cur] + 1) < g.get(neighbor, float('inf')):
                         prev[neighbor] = cur
                         g[neighbor] = test_g
                         # f = g + h
-                        f[neighbor] = test_g + math.floor(abs(7.5 - neighbor[0])) + math.floor(abs(7.5 - neighbor[1]))
+                        f[neighbor] = test_g + self.h(*neighbor)
                         if neighbor not in open_set:
                             open_set.append(neighbor)
         
@@ -60,8 +60,8 @@ class AStar(BaseGraphAlgorithm):
         if path is None:
             raise RuntimeError(f'Could not find a path to goal from ({x}, {y})')
         
-        assert distance(x, y, *path[0][::-1]) == 1
+        assert distance(y, x, *path[0]) == 1
         # print(path)
         
-        return direction_to_action(direction_between_points(x, y, path[0][1], path[0][0]))         
+        return direction_to_action(direction_between_points(y, x, *path[0]))         
         

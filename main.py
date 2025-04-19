@@ -30,13 +30,13 @@ if __name__ == '__main__':
 
                 for y in range(MAZE_SIZE):
                     for x in range(MAZE_SIZE):
-                        if maze.wall_exists(x, y, Direction.NORTH):
+                        if maze.wall_exists(y, x, Direction.NORTH):
                             pygame.draw.line(screen, 'black', (x*CELL_PIXEL_SIZE, y*CELL_PIXEL_SIZE), ((x+1)*CELL_PIXEL_SIZE, y*CELL_PIXEL_SIZE))
-                        if maze.wall_exists(x, y, Direction.EAST):
+                        if maze.wall_exists(y, x, Direction.EAST):
                             pygame.draw.line(screen, 'black', ((x+1)*CELL_PIXEL_SIZE, y*CELL_PIXEL_SIZE), ((x+1)*CELL_PIXEL_SIZE, (y+1)*CELL_PIXEL_SIZE))
-                        if maze.wall_exists(x, y, Direction.SOUTH):
+                        if maze.wall_exists(y, x, Direction.SOUTH):
                             pygame.draw.line(screen, 'black', (x*CELL_PIXEL_SIZE, (y+1)*CELL_PIXEL_SIZE), ((x+1)*CELL_PIXEL_SIZE, (y+1)*CELL_PIXEL_SIZE))
-                        if maze.wall_exists(x, y, Direction.WEST):
+                        if maze.wall_exists(y, x, Direction.WEST):
                             pygame.draw.line(screen, 'black', (x*CELL_PIXEL_SIZE, y*CELL_PIXEL_SIZE), (x*CELL_PIXEL_SIZE, (y+1)*CELL_PIXEL_SIZE))
 
                 pygame.display.update()

@@ -22,7 +22,7 @@ class DFS(BaseGraphAlgorithm):
 
         # Search neighboring cells for a path forward
         action = None
-        for d in Direction:
+        for d in list(Direction)[::-1]:
             if not self.maze.wall_exists(y, x, d) and direction_to_point(y, x, d) not in self.visited:
                 action = direction_to_action(d)
 

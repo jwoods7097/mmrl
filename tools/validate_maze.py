@@ -1,6 +1,12 @@
-from ..src.maze import Maze
-from ..src.globals import *
-from ..src.utils import Direction
+# Weird Python hackery to get the imports to work
+import sys
+import os
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.append(os.path.dirname(SCRIPT_DIR))
+
+from src.maze import Maze
+from src.globals import *
+from src.utils import Direction
 
 if __name__ == '__main__':
     

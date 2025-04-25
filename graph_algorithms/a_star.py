@@ -1,10 +1,6 @@
 from .common import BaseGraphAlgorithm
-from src.globals import MAZE_SIZE
 from src.maze import EditableMaze
 from src.utils import Direction, direction_to_point, direction_between_points, direction_to_action, distance
-import numpy as np
-import math
-from collections import deque
 
 class AStar(BaseGraphAlgorithm):
 
@@ -61,7 +57,6 @@ class AStar(BaseGraphAlgorithm):
             raise RuntimeError(f'Could not find a path to goal from ({x}, {y})')
         
         assert distance(y, x, *path[0]) == 1
-        # print(path)
         
         return direction_to_action(direction_between_points(y, x, *path[0]))         
         

@@ -2,23 +2,25 @@ import numpy as np
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = 'hide'
 import pygame
+import math
 import gymnasium as gym
 from gymnasium import spaces
 import shapely
 from shapely import Point
 from .globals import *
-from .utils import Direction, circle
+from .utils import Direction, circle, distance
 from .maze import Maze
 
 class MicroMouseEnv(gym.Env):
     metadata = {'render_modes': ['human'], 'render_fps': FPS}
 
-    def __init__(self, render_mode=None, file=None): 
+    def __init__(self, render_mode=None, file=None, alpha=10): 
         # Robot knows its current position and can see the walls in each direction
-        self.observation_space = spaces.Dict({
-            'position': spaces.Box(np.array([0, 0]), np.array([MAZE_SIZE, MAZE_SIZE]), dtype=np.int8),
-            'walls':  spaces.MultiBinary(len(Direction))
-        })
+        # self.observation_space = spaces.Dict({
+        #     'position': spaces.Box(np.array([0, 0]), np.array([MAZE_SIZE, MAZE_SIZE]), dtype=np.int8),
+        #     'walls':  spaces.MultiBinary(len(Direction))
+        # })
+        self.observation_space = spaces.Box(0, MAZE_SIZE, shape=(6,), dtype=np.int8)
 
         # The 4 actions are: up, right, down, left
         self.action_space = spaces.Discrete(4)
@@ -28,16 +30,18 @@ class MicroMouseEnv(gym.Env):
 
         self.maze = Maze(file)
         self.goal = shapely.box(7, 7, 8, 8)
+        self.alpha = alpha
 
         # Pygame objects
         self.window = None
         self.clock = None
 
     def _get_obs(self):
-        return {
-            'position': np.array([self.robot.y, self.robot.x], dtype=np.int8),
-            'walls': np.array([int(self.maze.wall_exists(self.robot.y, self.robot.x, d)) for d in Direction], dtype=np.int8)
-        }
+        # return {
+        #     'position': np.array([self.robot.y, self.robot.x], dtype=np.int8),
+        #     'walls': np.array([int(self.maze.wall_exists(self.robot.y, self.robot.x, d)) for d in Direction], dtype=np.int8)
+        # }
+        return np.array([self.robot.y, self.robot.x, *[int(self.maze.wall_exists(self.robot.y, self.robot.x, d)) for d in Direction]], dtype=np.int8)
 
     def _get_info(self):
         return {
@@ -52,6 +56,7 @@ class MicroMouseEnv(gym.Env):
 
         self.episode_step = 0
         self.score = 0
+        self.visited = {}
 
         observation = self._get_obs()
         info = self._get_info()
@@ -68,9 +73,16 @@ class MicroMouseEnv(gym.Env):
         direction = list(Direction)[action]
         if self.maze.wall_exists(self.robot.y, self.robot.x, direction):
             # Punish robot for running into wall
-            reward = -10
+            reward = -100
         else:
-            # Move robot
+            if (self.robot, direction) not in self.visited:
+                self.visited[(self.robot, direction)] = 1
+            else:
+                self.visited[(self.robot, direction)] += 1
+                
+            reward = -5 + self.alpha / math.sqrt(self.visited[(self.robot, direction)])
+               
+            # Move robot 
             if direction == Direction.NORTH:
                 self.robot = Point(self.robot.x,self.robot.y-1)
             elif direction == Direction.EAST:
@@ -79,8 +91,6 @@ class MicroMouseEnv(gym.Env):
                 self.robot = Point(self.robot.x,self.robot.y+1)
             elif direction == Direction.WEST:
                 self.robot = Point(self.robot.x-1,self.robot.y)
-
-            reward = -1
 
         # Check if robot has reached the goal
         if self.goal.intersects(self.robot):

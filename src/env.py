@@ -16,11 +16,13 @@ class MicroMouseEnv(gym.Env):
 
     def __init__(self, render_mode=None, file=None, alpha=10): 
         # Robot knows its current position and can see the walls in each direction
-        # self.observation_space = spaces.Dict({
-        #     'position': spaces.Box(np.array([0, 0]), np.array([MAZE_SIZE, MAZE_SIZE]), dtype=np.int8),
-        #     'walls':  spaces.MultiBinary(len(Direction))
-        # })
-        self.observation_space = spaces.Box(0, MAZE_SIZE, shape=(6,), dtype=np.int8)
+        # TODO: Try adding goal state(s) to observation
+        self.observation_space = spaces.Dict({
+            'position': spaces.Box(np.array([0, 0]), np.array([MAZE_SIZE, MAZE_SIZE]), dtype=np.int8),
+            'walls':  spaces.MultiBinary(len(Direction)),
+            'goals': spaces.Box(0, MAZE_SIZE - 1, shape=(4,2), dtype=np.int8)
+        })
+        # self.observation_space = spaces.Box(0, MAZE_SIZE - 1, shape=(6,), dtype=np.int8)
 
         # The 4 actions are: up, right, down, left
         self.action_space = spaces.Discrete(4)
@@ -37,11 +39,12 @@ class MicroMouseEnv(gym.Env):
         self.clock = None
 
     def _get_obs(self):
-        # return {
-        #     'position': np.array([self.robot.y, self.robot.x], dtype=np.int8),
-        #     'walls': np.array([int(self.maze.wall_exists(self.robot.y, self.robot.x, d)) for d in Direction], dtype=np.int8)
-        # }
-        return np.array([self.robot.y, self.robot.x, *[int(self.maze.wall_exists(self.robot.y, self.robot.x, d)) for d in Direction]], dtype=np.int8)
+        return {
+            'position': np.array([self.robot.y, self.robot.x], dtype=np.int8),
+            'walls': np.array([int(self.maze.wall_exists(self.robot.y, self.robot.x, d)) for d in Direction], dtype=np.int8),
+            'goals': np.array([[7, 7], [7, 8], [8, 7], [8, 8]], dtype=np.int8)
+        }
+        # return np.array([self.robot.y, self.robot.x, *[int(self.maze.wall_exists(self.robot.y, self.robot.x, d)) for d in Direction]], dtype=np.int8)
 
     def _get_info(self):
         return {

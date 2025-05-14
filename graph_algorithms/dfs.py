@@ -34,4 +34,9 @@ class DFS(BaseGraphAlgorithm):
         else:
             self.path.append(action)
 
-        return action        
+        return action  
+    
+    # Reset state variables inbetween runs
+    def reset(self):
+        self.path = deque()
+        self.visited = [] 

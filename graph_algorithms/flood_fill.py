@@ -12,7 +12,7 @@ class FloodFill(BaseGraphAlgorithm):
         self.maze = EditableMaze()
         self.queue = deque()
         # Initialize flood fill grid
-        self.flood_grid = np.zeros((MAZE_SIZE, MAZE_SIZE), dtype=np.int8)
+        self.flood_grid = np.zeros((MAZE_SIZE, MAZE_SIZE), dtype=np.uint8)
         for y in range(MAZE_SIZE):
             for x in range(MAZE_SIZE):
                 self.flood_grid[y, x] = math.floor(abs(7.5 - x)) + math.floor(abs(7.5 - y))

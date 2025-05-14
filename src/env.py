@@ -79,7 +79,7 @@ class MicroMouseEnv(gym.Env):
             reward = -100
         else:
             if (self.robot, direction) not in self.visited:
-                self.visited[(self.robot, direction)] = 1
+                self.visited[(self.robot, direction)] = 1    
             else:
                 self.visited[(self.robot, direction)] += 1
                 

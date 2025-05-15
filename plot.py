@@ -2,12 +2,11 @@ import tensorflow as tf
 import matplotlib.pyplot as plt
 import pandas as pd
 
-if __name__ == '__main__':
-
+def plot_run(name, log):
+    
     # Gather data
     reward = []
     run_len = []
-    log = 'logs\PPO_14\events.out.tfevents.1746855975.JOHN-LAPTOP.40200.0'
     for e in tf.compat.v1.train.summary_iterator(log):
         for v in e.summary.value:
             if v.tag == 'rollout/ep_rew_mean':
@@ -30,7 +29,7 @@ if __name__ == '__main__':
     plt.grid()
     plt.tight_layout()
     plt.plot(run_len_df.step, run_len_df.value)
-    plt.savefig('plot/ppo_length_2m.png')
+    plt.savefig(f'plots/ppo_length_{name}.png')
     plt.clf()
     
     plt.figure(figsize=(4,4))
@@ -40,4 +39,10 @@ if __name__ == '__main__':
     plt.grid()
     plt.tight_layout()
     plt.plot(reward_df.step, reward_df.value)
-    plt.savefig('plot/ppo_reward_2m.png')
+    plt.savefig(f'plots/ppo_reward_{name}.png')
+
+
+if __name__ == '__main__':
+
+    plot_run('1m', 'logs\PPO_13\events.out.tfevents.1746853937.JOHN-LAPTOP.33828.0')
+    plot_run('2m', 'logs\PPO_14\events.out.tfevents.1746855975.JOHN-LAPTOP.40200.0')

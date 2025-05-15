@@ -5,7 +5,7 @@ from stable_baselines3 import PPO
 if __name__ == '__main__':
     env = gym.make('MicroMouse-v0', file=r'micromouse_maze_tool\mazefiles\binary\1stworld.maz', render_mode='human')
     
-    model = PPO.load('saved_models/model.zip', env)
+    model = PPO.load('saved_models/model_good.zip', env)
 
     vec_env = model.get_env()
     obs = vec_env.reset()
